@@ -12,17 +12,21 @@ Gem::Specification.new do |spec|
   spec.executables = %w[ kamal ]
 
   spec.add_dependency "activesupport", ">= 7.0"
-  spec.add_dependency "sshkit", ">= 1.23.0", "< 2.0"
-  spec.add_dependency "net-ssh", "~> 7.0"
-  spec.add_dependency "thor", "~> 1.2"
-  spec.add_dependency "dotenv", "~> 2.8"
-  spec.add_dependency "zeitwerk", "~> 2.5"
-  spec.add_dependency "ed25519", "~> 1.2"
-  spec.add_dependency "bcrypt_pbkdf", "~> 1.0"
-  spec.add_dependency "concurrent-ruby", "~> 1.2"
+  spec.add_dependency "sshkit", ">= 1.25.1", "< 2.0"
+  # 8.1.2 is the first 8.x release with every published net-ssh advisory fixed
+  # (incl. GHSA-hjwv-j52r-xcg7 revoked known_hosts keys and GHSA-qcf4-j55x-72hv Proxy::HTTPS TLS verification)
+  spec.add_dependency "net-ssh", ">= 8.1.2", "< 9"
+  spec.add_dependency "net-scp", ">= 4.2.2", "< 5"
+  spec.add_dependency "thor", "~> 1.3"
+  spec.add_dependency "dotenv", "~> 3.1"
+  spec.add_dependency "zeitwerk", ">= 2.6.18", "< 3.0"
+  spec.add_dependency "ed25519", "~> 1.4"
+  spec.add_dependency "bcrypt_pbkdf", "~> 1.1"
+  spec.add_dependency "concurrent-ruby", "~> 1.3", ">= 1.3.7"
   spec.add_dependency "base64", "~> 0.2"
 
   spec.add_development_dependency "debug"
+  spec.add_development_dependency "minitest", "< 6"
   spec.add_development_dependency "mocha"
   spec.add_development_dependency "railties"
 end

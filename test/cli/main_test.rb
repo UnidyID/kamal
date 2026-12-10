@@ -523,6 +523,37 @@ class CliMainTest < CliTestCase
     ENV.delete("WORLD_ONLY")
   end
 
+  test "destination env file in .kamal/dist overwrites shell environment variables" do
+    ENV["TEST_VAR"] = "shell_value"
+
+    contents = <<~ENV
+      TEST_VAR=dist_value
+
+        INDENTED_VAR=indented
+      QUOTED_VAR="line1\\nline2"
+    ENV
+
+    with_test_dotenv do
+      FileUtils.mkdir_p(".kamal/dist")
+      File.write(".kamal/dist/.env.world", contents)
+
+      Kamal::Cli::Main.new([], { destination: "world" }).send(:load_env)
+
+      assert_equal "dist_value", ENV["TEST_VAR"]
+      assert_equal "indented", ENV["INDENTED_VAR"]
+      # dotenv 3 no longer expands \n in double quoted values
+      assert_equal "line1\\nline2", ENV["QUOTED_VAR"]
+    end
+  ensure
+    %w[ TEST_VAR INDENTED_VAR QUOTED_VAR ].each { |key| ENV.delete(key) }
+  end
+
+  test "missing destination env file in .kamal/dist is ignored" do
+    with_test_dotenv do
+      assert_nothing_raised { Kamal::Cli::Main.new([], { destination: "world" }).send(:load_env) }
+    end
+  end
+
   test "remove with confirmation" do
     run_command("remove", "-y", config_file: "deploy_with_accessories").tap do |output|
       assert_match /docker container stop traefik/, output

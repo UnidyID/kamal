@@ -104,6 +104,25 @@ class SSHKit::Backend::Netssh
   prepend LimitConcurrentStartsInstance
 end
 
+class SSHKit::Backend::Netssh::KnownHosts
+  # SSHKit's cached known_hosts parser skips marker lines, so `@revoked` entries never reach
+  # net-ssh and a revoked host key is accepted (or even added via accept_new) by every verifier.
+  # net-ssh >= 8.1.1 refuses revoked keys (GHSA-hjwv-j52r-xcg7) when its HostKeys knows about
+  # them, so look the revoked entries up with net-ssh's own parser and hand them over.
+  module EnforceRevokedKeys
+    def search_for(host, options = {})
+      host_keys = super
+      revoked_keys = ::Net::SSH::KnownHosts.hostfiles(options).flat_map do |path|
+        ::Net::SSH::KnownHosts.new(path).revoked_keys_for(host)
+      end
+
+      ::Net::SSH::HostKeys.new(host_keys.to_a, host, self, options, revoked_keys)
+    end
+  end
+
+  prepend EnforceRevokedKeys
+end
+
 class SSHKit::Runner::Parallel
   # SSHKit joins the threads in sequence and fails on the first error it encounters, which means that we wait threads
   # before the first failure to complete but not for ones after.
